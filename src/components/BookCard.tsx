@@ -44,7 +44,7 @@ export function BookCard({ book }: BookCardProps) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold text-white">{book.title}</h3>
-            <p className="mt-1 text-sm leading-5 text-slate-400">{book.author}</p>
+            {book.author && <p className="mt-1 text-sm leading-5 text-slate-400">{book.author}</p>}
           </div>
           <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs ${statusClass}`}>
             {book.status}
@@ -52,9 +52,9 @@ export function BookCard({ book }: BookCardProps) {
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
-          <span className="rounded-full bg-white/[0.05] px-3 py-1">{book.pages} pages</span>
+          {book.pages && <span className="rounded-full bg-white/[0.05] px-3 py-1">{book.pages} pages</span>}
           <span className="rounded-full bg-white/[0.05] px-3 py-1">{book.category}</span>
-          <span className="rounded-full bg-white/[0.05] px-3 py-1">Start: {book.startDate}</span>
+          {book.startDate && <span className="rounded-full bg-white/[0.05] px-3 py-1">Start: {book.startDate}</span>}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">

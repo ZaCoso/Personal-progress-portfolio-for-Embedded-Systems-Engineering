@@ -9,17 +9,20 @@ export const starColors: Record<Status, string> = {
   'Not Started': '#c2afff',
 }
 
-export function createReadingConstellation(books: Book[], csv: string) {
+export function createReadingConstellation(books: Book[], csv: string, currentYear = new Date().getFullYear()) {
   const byYear = new Map<number, Book[]>()
   const undated: Book[] = []
 
   for (const book of books) {
-    const year = Number(/^(\d{4})(?:-\d{2}-\d{2})?$/.exec(book.startDate.trim())?.[1])
-    if (!year) {
+    const startYear = Number(/^(\d{4})(?:-\d{2}-\d{2})?$/.exec(book.startDate.trim())?.[1])
+    if (!startYear) {
       undated.push(book)
       continue
     }
 
+    const year = book.rollover && book.status !== 'Completed'
+      ? Math.max(startYear, currentYear)
+      : startYear
     const group = byYear.get(year) ?? []
     group.push(book)
     byYear.set(year, group)
@@ -27,11 +30,19 @@ export function createReadingConstellation(books: Book[], csv: string) {
 
   const years = [...byYear].sort(([first], [second]) => first - second)
   const rings = years.map(([year, yearBooks], ringIndex) => {
-    const radius = years.length === 1 ? 185 : 104 + (132 * ringIndex) / (years.length - 1)
-    const labelGap = 0.2
-    const stars = yearBooks.map((book, index) => {
-      const angle = -Math.PI / 2 + labelGap / 2 + ((index + 0.5) / yearBooks.length) * (Math.PI * 2 - labelGap)
-      const offset = Math.sin(index * 2.4 + ringIndex) * Math.min(6, 60 / years.length)
+    const radius = years.length === 1 ? 185 : 85 + (151 * ringIndex) / (years.length - 1)
+    const chinese = yearBooks.filter((book) => book.category === 'Chinese')
+      .sort((first, second) => first.title.localeCompare(second.title, 'en', { numeric: true }))
+    const english = yearBooks.filter((book) => book.category === 'English')
+    const engineering = yearBooks.filter((book) => book.category !== 'Chinese' && book.category !== 'English')
+    const separated = chinese.length > 0 && engineering.length > 0 && english.length === 0
+    const groups = separated
+      ? [{ books: engineering, start: -Math.PI / 2, span: Math.PI }, { books: chinese, start: Math.PI / 2, span: Math.PI }]
+      : [{ books: [...chinese, ...english, ...engineering], start: -Math.PI / 2, span: Math.PI * 2 }]
+    const stars = groups.flatMap(({ books: group, start, span }) => group.map((book, index) => {
+      const labelGap = 0.18
+      const angle = start + labelGap / 2 + ((index + 0.5) / group.length) * (span - labelGap)
+      const offset = Math.sin(index * 2.4 + ringIndex) * Math.min(5, 50 / years.length)
 
       return {
         book,
@@ -39,9 +50,9 @@ export function createReadingConstellation(books: Book[], csv: string) {
         x: plotCenter.x + (radius + offset) * Math.cos(angle),
         y: plotCenter.y + (radius + offset) * Math.sin(angle),
       }
-    })
+    }))
 
-    return { year, radius, stars }
+    return { year, radius, stars, separated }
   })
 
   const stars = rings.flatMap((ring) => ring.stars)

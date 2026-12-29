@@ -52,6 +52,7 @@ export const roadmapFields: RoadmapField[] = [
       'Estimation Theory',
       'Measurement Systems',
       'Embedded Systems',
+      'Programming',
     ],
     status: 'In Progress',
     progress: 0,

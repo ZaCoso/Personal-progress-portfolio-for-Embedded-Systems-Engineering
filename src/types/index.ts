@@ -11,11 +11,12 @@ export type Book = {
   id: number
   title: string
   author: string
-  pages: number
+  pages?: number
   fields: string[]
   status: Status
   progress: number
   startDate: string
+  rollover?: boolean
   category: string
   coverImage?: string
 }
