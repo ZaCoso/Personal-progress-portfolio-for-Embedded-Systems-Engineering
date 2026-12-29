@@ -43,52 +43,47 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
   })
 
   return (
-    <section id="reading-roadmap" aria-labelledby="reading-roadmap-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-6 sm:px-6 lg:px-8">
+    <section id="reading-roadmap" aria-labelledby="reading-roadmap-title" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-4 pb-6 sm:px-6 lg:px-8">
       <span id="constellation" aria-hidden="true" className="block scroll-mt-32" />
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <h2 id="reading-roadmap-title" className="text-3xl font-semibold text-white sm:text-4xl">
-            Reading Roadmap
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">
-            Drag the background to pan, use the wheel or buttons to zoom, and drag covers to rearrange the map.
-          </p>
-        </div>
-
-        <div>
-          <label htmlFor="constellation-year" className="mb-2 block text-sm font-medium text-slate-300">
-            Start year
-          </label>
-          <div className="flex items-center gap-2">
-            <button type="button" className="reading-year-step" aria-label="Previous year" disabled={yearIndex === 0} onClick={() => setStartYear(rings[yearIndex - 1].year)}>
-              <span aria-hidden="true">‹</span>
-            </button>
-            <select id="constellation-year" className="reading-select rounded-md px-3 py-2 text-sm" value={year} onChange={(event) => setStartYear(Number(event.target.value))}>
-              {rings.map((ring) => <option key={ring.year} value={ring.year}>{ring.year} onward</option>)}
-            </select>
-            <button type="button" className="reading-year-step" aria-label="Next year" disabled={yearIndex === rings.length - 1} onClick={() => setStartYear(rings[yearIndex + 1].year)}>
-              <span aria-hidden="true">›</span>
-            </button>
-          </div>
-        </div>
+      <div className="mb-4">
+        <h2 id="reading-roadmap-title" className="text-3xl font-semibold text-white sm:text-4xl">
+          Reading Roadmap
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-slate-400">
+          Drag the background to pan, click the map to enable wheel zoom, and drag covers within their year.
+        </p>
       </div>
 
-      <div className="grid overflow-hidden rounded-xl border border-sky-300/15 bg-[#080d17] lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
-        <div className="reading-sky min-w-0 px-1 pt-2 sm:px-4 sm:pt-4">
-          <ConstellationMap constellation={constellation} year={year}
-            selectedBookId={selectedBook.id} onSelectBook={setSelectedBookId} />
-          {visibleRings.some((ring) => ring.separated) && (
-            <p className="mb-3 text-center text-xs text-slate-400">Mixed rings · Chinese on the left, Engineering on the right</p>
-          )}
-
-          <ul aria-label="Book status legend" className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-3 pb-5 text-xs text-slate-300">
-            {Object.entries(starColors).map(([status, color]) => (
-              <li key={status} className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-2 rounded-full" style={{ background: color }} />
-                {status}
-              </li>
+      <div className="grid overflow-hidden rounded-xl border border-sky-300/15 bg-[#080d17] lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+        <div className="reading-sky min-w-0 px-2 sm:px-4">
+          <div className="reading-years" role="group" aria-label="Show books from year">
+            <span>Show from</span>
+            {rings.map((ring) => (
+              <button key={ring.year} type="button" className="reading-year-chip"
+                aria-label={`Show ${ring.year} onward`} aria-pressed={ring.year === year}
+                style={{ color: ring.color }} onClick={() => setStartYear(ring.year)}>
+                <span aria-hidden="true" />
+                {ring.year}
+              </button>
             ))}
-          </ul>
+          </div>
+
+          <div className="reading-map-figure">
+            <ConstellationMap constellation={constellation} year={year}
+              selectedBookId={selectedBook.id} onSelectBook={setSelectedBookId} />
+
+            <ul aria-label="Book status legend" className="reading-legend">
+              {Object.entries(starColors).map(([status, color]) => (
+                <li key={status} className="flex items-center gap-2">
+                  <span aria-hidden="true" data-book-status={status} style={{ color }} />
+                  {status}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {visibleRings.some((ring) => ring.separated) && (
+            <p className="mb-3 text-center text-xs text-slate-400">Mixed years · Chinese left, engineering right</p>
+          )}
         </div>
 
         <div className="min-w-0 border-t border-sky-300/15 p-5 sm:p-7 lg:border-t-0 lg:border-l">

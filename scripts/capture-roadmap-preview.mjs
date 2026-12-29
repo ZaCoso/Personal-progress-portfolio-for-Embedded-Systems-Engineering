@@ -14,7 +14,8 @@ const browserExecutable = process.env.ROADMAP_CHROME ?? (
 )
 
 async function roadmapBounds() {
-  const section = document.querySelector('#reading-roadmap')
+  const section = document.querySelector('#reading-roadmap .reading-map-figure')
+  section.setAttribute('data-preview', '')
 
   await document.fonts.ready
   await Promise.all([...section.querySelectorAll('image, img')].map((element) => {
@@ -90,7 +91,7 @@ try {
     })
   }
 
-  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 960, deviceScaleFactor: 1, mobile: false })
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 960, deviceScaleFactor: 1.5, mobile: false })
   const navigation = await command('Page.navigate', { url: `http://127.0.0.1:${sitePort}/` })
   if (navigation.errorText) throw new Error(navigation.errorText)
 

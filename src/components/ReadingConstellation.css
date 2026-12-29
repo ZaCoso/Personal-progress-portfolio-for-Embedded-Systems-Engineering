@@ -8,10 +8,87 @@
   background-size: 100% 100%, 37px 39px, 59px 61px;
 }
 
+.reading-years {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.25rem;
+  border-bottom: 1px solid #7ddbff24;
+}
+
+.reading-years > span {
+  margin-right: 0.25rem;
+  color: #b9cee3;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.reading-year-chip {
+  display: inline-flex;
+  min-height: 2.1rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.45rem;
+  background: #0b1423;
+  font: 600 0.82rem ui-monospace, monospace;
+  cursor: pointer;
+}
+
+.reading-year-chip > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.reading-year-chip[aria-pressed='true'],
+.reading-year-chip:hover {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 17%, #080e1a);
+}
+
+.reading-map-figure {
+  width: min(100%, clamp(18rem, calc(100svh - 16rem), 40rem));
+  margin: 0 auto;
+}
+
+.reading-map-figure[data-preview] {
+  padding: 0.65rem;
+  border: 1px solid #7ddbff28;
+  border-radius: 0.9rem;
+  background: radial-gradient(ellipse at center, #12263d, #080e1a 74%);
+}
+
+.reading-map-figure[data-preview] .reading-map-controls {
+  visibility: hidden;
+}
+
 .reading-viewport {
   position: relative;
-  width: min(100%, 580px);
-  margin: 0 auto;
+}
+
+.reading-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  padding: 0 0.25rem 0.65rem;
+  color: #d0def0;
+  font-size: 0.75rem;
+}
+
+.reading-legend li > span {
+  width: 0.65rem;
+  height: 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.16rem;
+}
+
+.reading-legend li > span[data-book-status='Not Started'] {
+  border-style: dashed;
 }
 
 .reading-plot {
@@ -35,17 +112,39 @@
   transition: transform 500ms ease, opacity 500ms ease;
 }
 
-.reading-ring circle {
+.reading-ring-band,
+.reading-ring-boundary {
   fill: none;
-  stroke: #8ebee34d;
+  stroke: currentColor;
+}
+
+.reading-ring-band {
+  opacity: 0.055;
+}
+
+.reading-ring-boundary {
+  opacity: 0.7;
+  stroke-width: 1.2;
+}
+
+.reading-ring[data-selected='true'] .reading-ring-boundary {
+  opacity: 1;
+  stroke-width: 1.6;
+}
+
+.reading-ring-badge {
+  fill: #0d1a2c;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.reading-ring[data-selected='true'] .reading-ring-badge {
+  fill: color-mix(in srgb, currentColor 21%, #0d1a2c);
 }
 
 .reading-ring text {
-  fill: #c6def3;
-  stroke: #111e32;
-  stroke-width: 5;
-  paint-order: stroke;
-  font: 11px ui-monospace, monospace;
+  fill: currentColor;
+  font: 700 14px ui-monospace, monospace;
 }
 
 .reading-ring[data-hidden='true'],
@@ -90,6 +189,15 @@
 .reading-star rect {
   fill: #182a43;
   stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+.reading-star[data-book-status='Completed'] > rect {
+  stroke-width: 2;
+}
+
+.reading-star[data-book-status='Not Started'] > rect {
+  stroke-dasharray: 3 1;
 }
 
 .reading-star text {
@@ -142,6 +250,13 @@
   line-height: 1;
 }
 
+.reading-map-controls .reading-fit {
+  width: auto;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
 .reading-map-controls button:hover:enabled {
   background: #233955;
 }
@@ -150,7 +265,9 @@
   opacity: 0.4;
 }
 
-.reading-map-controls button:focus-visible {
+.reading-map-controls button:focus-visible,
+.reading-year-chip:focus-visible,
+.reading-select:focus-visible {
   outline: 2px solid #7ddbff;
   outline-offset: 2px;
 }
@@ -160,35 +277,10 @@
   box-shadow: 0 0 0 2px #7ddbff;
 }
 
-.reading-select,
-.reading-year-step {
+.reading-select {
   border: 1px solid #7ddbff44;
   background: #101a2b;
   color: #d5ebfd;
-}
-
-.reading-year-step {
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  border-radius: 0.375rem;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.reading-year-step:hover:enabled {
-  background: #233955;
-}
-
-.reading-year-step:disabled {
-  opacity: 0.4;
-}
-
-.reading-year-step:focus-visible,
-.reading-select:focus-visible {
-  outline: 2px solid #7ddbff;
-  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

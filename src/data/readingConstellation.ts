@@ -3,10 +3,38 @@ import type { Book, Status } from '../types'
 export const plotSize = 560
 export const plotCenter = { x: plotSize / 2, y: plotSize / 2 }
 
+export const coverWidth = 32
+export const coverHeight = 42
+const coverRadius = Math.hypot(coverWidth / 2, coverHeight / 2)
+const laneSpacing = coverRadius * 2 + 5
+const ringPadding = coverRadius + 5
+const yearColors = ['#80bcef', '#ebba67', '#bc9df5', '#f794ab', '#66d7cd']
+
 export const starColors: Record<Status, string> = {
   Completed: '#78e9bf',
   'In Progress': '#7ddbff',
   'Not Started': '#c2afff',
+}
+
+type Point = { x: number; y: number }
+type YearBand = { minRadius: number; maxRadius: number }
+
+export function fitBookInYear(point: Point, initial: Point, band: YearBand): Point {
+  const dx = point.x - plotCenter.x
+  const dy = point.y - plotCenter.y
+  const distance = Math.hypot(dx, dy)
+  const radius = Math.max(band.minRadius, Math.min(band.maxRadius, distance))
+
+  if (radius === distance) return point
+  if (distance === 0) {
+    const initialDistance = Math.hypot(initial.x - plotCenter.x, initial.y - plotCenter.y)
+    return {
+      x: plotCenter.x + ((initial.x - plotCenter.x) / initialDistance) * radius,
+      y: plotCenter.y + ((initial.y - plotCenter.y) / initialDistance) * radius,
+    }
+  }
+
+  return { x: plotCenter.x + (dx / distance) * radius, y: plotCenter.y + (dy / distance) * radius }
 }
 
 export function createReadingConstellation(books: Book[], csv: string, currentYear = new Date().getFullYear()) {
@@ -29,8 +57,10 @@ export function createReadingConstellation(books: Book[], csv: string, currentYe
   }
 
   const years = [...byYear].sort(([first], [second]) => first - second)
+  let innerRadius = 32
   const rings = years.map(([year, yearBooks], ringIndex) => {
-    const radius = years.length === 1 ? 185 : 85 + (151 * ringIndex) / (years.length - 1)
+    const previousRadius = innerRadius
+    const firstLane = Math.max(98, previousRadius + ringPadding + 6)
     const chinese = yearBooks.filter((book) => book.category === 'Chinese')
       .sort((first, second) => first.title.localeCompare(second.title, 'en', { numeric: true }))
     const english = yearBooks.filter((book) => book.category === 'English')
@@ -39,20 +69,43 @@ export function createReadingConstellation(books: Book[], csv: string, currentYe
     const groups = separated
       ? [{ books: engineering, start: -Math.PI / 2, span: Math.PI }, { books: chinese, start: Math.PI / 2, span: Math.PI }]
       : [{ books: [...chinese, ...english, ...engineering], start: -Math.PI / 2, span: Math.PI * 2 }]
-    const stars = groups.flatMap(({ books: group, start, span }) => group.map((book, index) => {
-      const labelGap = 0.18
-      const angle = start + labelGap / 2 + ((index + 0.5) / group.length) * (span - labelGap)
-      const offset = Math.sin(index * 2.4 + ringIndex) * Math.min(5, 50 / years.length)
 
-      return {
-        book,
-        year,
-        x: plotCenter.x + (radius + offset) * Math.cos(angle),
-        y: plotCenter.y + (radius + offset) * Math.sin(angle),
+    let outerLane = firstLane
+    const points = groups.flatMap(({ books: group, start, span }) => {
+      const points: Array<Point & { book: Book }> = []
+      const usableArc = span - 0.34
+      let orbit = firstLane
+
+      for (let index = 0; index < group.length; orbit += laneSpacing) {
+        const capacity = Math.max(1, Math.floor((orbit * usableArc) / laneSpacing))
+        const remaining = group.length - index
+        const count = remaining <= capacity ? remaining : Math.min(capacity, Math.ceil(remaining / 2))
+        outerLane = Math.max(outerLane, orbit)
+
+        for (let slot = 0; slot < count; slot++) {
+          const angle = start + 0.17 + ((slot + 0.5) / count) * usableArc
+          points.push({
+            book: group[index + slot],
+            x: plotCenter.x + orbit * Math.cos(angle),
+            y: plotCenter.y + orbit * Math.sin(angle),
+          })
+        }
+
+        index += count
       }
-    }))
 
-    return { year, radius, stars, separated }
+      return points
+    })
+
+    const radius = outerLane + ringPadding + 6
+    const band = { minRadius: previousRadius + ringPadding, maxRadius: radius - ringPadding }
+    const stars = points.map((point) => ({ ...point, year, band }))
+    innerRadius = radius
+
+    return {
+      year, radius, innerRadius: previousRadius, stars, separated,
+      color: yearColors[ringIndex % yearColors.length],
+    }
   })
 
   const stars = rings.flatMap((ring) => ring.stars)

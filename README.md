@@ -4,8 +4,8 @@ I use this portfolio to track what I study and build as I work toward embedded s
 
 ## Reading Roadmap
 
-[![Preview of my reading roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/roadmap-preview.png)](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap)
+[![Preview of my reading roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/roadmap-preview.png?view=rings)](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap)
 
-Select the preview to open the interactive roadmap. GitHub Actions captures the preview from the latest build on every deployment.
+[Open the interactive roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap) to pan, zoom, and move covers within their year.
 
 [Guide for editing the roadmap and adding covers](docs/editar-roadmap.md)

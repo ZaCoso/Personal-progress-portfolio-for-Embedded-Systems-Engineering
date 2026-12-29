@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { createReadingConstellation, plotCenter, plotSize, starColors } from '../data/readingConstellation'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { coverHeight, coverWidth, createReadingConstellation, fitBookInYear, plotCenter, plotSize, starColors } from '../data/readingConstellation'
 
 type Point = { x: number; y: number }
 type Camera = Point & { scale: number }
@@ -7,10 +7,16 @@ type Constellation = ReturnType<typeof createReadingConstellation>
 type Star = Constellation['stars'][number]
 type Gesture = { pointerId: number; start: Point; moved: boolean } & (
   | { kind: 'map'; camera: Camera }
-  | { kind: 'book'; id: number; origin: Point; scale: number }
+  | { kind: 'book'; star: Star; origin: Point; scale: number }
 )
 
-const initialCamera = { x: 0, y: 0, scale: 1 }
+const minZoom = 0.25
+const maxZoom = 5
+
+function fittedCamera(radius: number): Camera {
+  const scale = Math.min(1.7, (plotSize / 2 - 18) / (radius + 14))
+  return { x: plotCenter.x * (1 - scale), y: plotCenter.y * (1 - scale), scale }
+}
 const move = ({ x, y }: Point) => `translate(${x}px, ${y}px)`
 
 function coverLabel(title: string) {
@@ -26,7 +32,7 @@ function viewportPoint(svg: SVGSVGElement, x: number, y: number) {
 }
 
 function zoomCamera(camera: Camera, factor: number, target: Point): Camera {
-  const scale = Math.max(0.55, Math.min(4, camera.scale * factor))
+  const scale = Math.max(minZoom, Math.min(maxZoom, camera.scale * factor))
   const ratio = scale / camera.scale
 
   return {
@@ -42,32 +48,42 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
   selectedBookId: number
   onSelectBook: (id: number) => void
 }) {
-  const [camera, setCamera] = useState(initialCamera)
+  const outerRadius = constellation.rings.at(-1)?.radius ?? plotSize / 2
+  const fitted = useMemo(() => fittedCamera(outerRadius), [outerRadius])
+  const [cameraOverride, setCamera] = useState<Camera>()
+  const camera = cameraOverride ?? fitted
   const [positions, setPositions] = useState<Record<number, Point>>({})
   const [dragging, setDragging] = useState<number | 'map'>()
   const svg = useRef<SVGSVGElement>(null)
   const gesture = useRef<Gesture | null>(null)
+  const wheelActive = useRef(false)
 
   useEffect(() => {
     const element = svg.current
     if (!element) return
 
     function onWheel(event: WheelEvent) {
-      if (!element || event.ctrlKey || event.metaKey) return
+      if (!element || !wheelActive.current || event.ctrlKey || event.metaKey) return
       event.preventDefault()
       const target = viewportPoint(element, event.clientX, event.clientY)
       const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
-      setCamera((previous) => zoomCamera(previous, Math.exp(-delta * 0.002), target))
+      setCamera((previous) => zoomCamera(previous ?? fitted, Math.exp(-delta * 0.002), target))
     }
 
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [])
+  }, [fitted])
+
+  function currentPosition(star: Star) {
+    const position = positions[star.book.id]
+    return position ? fitBookInYear(position, star, star.band) : star
+  }
 
   function beginGesture(event: PointerEvent<SVGSVGElement | SVGGElement>, star?: Star) {
     const element = svg.current
     if (!element || event.button !== 0 || !event.isPrimary || gesture.current) return
 
+    wheelActive.current = true
     event.preventDefault()
     event.stopPropagation()
     const start = viewportPoint(element, event.clientX, event.clientY)
@@ -75,8 +91,8 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
     gesture.current = star ? {
       ...common,
       kind: 'book',
-      id: star.book.id,
-      origin: positions[star.book.id] ?? star,
+      star,
+      origin: currentPosition(star),
       scale: camera.scale,
     } : { ...common, kind: 'map', camera }
     element.setPointerCapture(event.pointerId)
@@ -93,17 +109,16 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
 
     if (!current.moved) {
       current.moved = true
-      setDragging(current.kind === 'map' ? 'map' : current.id)
-      if (current.kind === 'book') onSelectBook(current.id)
+      setDragging(current.kind === 'map' ? 'map' : current.star.book.id)
+      if (current.kind === 'book') onSelectBook(current.star.book.id)
     }
 
     if (current.kind === 'map') {
       setCamera({ ...current.camera, x: current.camera.x + dx, y: current.camera.y + dy })
     } else {
-      setPositions((previous) => ({
-        ...previous,
-        [current.id]: { x: current.origin.x + dx / current.scale, y: current.origin.y + dy / current.scale },
-      }))
+      const point = { x: current.origin.x + dx / current.scale, y: current.origin.y + dy / current.scale }
+      const position = fitBookInYear(point, current.star, current.star.band)
+      setPositions((previous) => ({ ...previous, [current.star.book.id]: position }))
     }
   }
 
@@ -111,13 +126,13 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
     const current = gesture.current
     if (!current || current.pointerId !== event.pointerId) return
 
-    if (event.type === 'pointerup' && current.kind === 'book' && !current.moved) onSelectBook(current.id)
+    if (event.type === 'pointerup' && current.kind === 'book' && !current.moved) onSelectBook(current.star.book.id)
     gesture.current = null
     setDragging(undefined)
   }
 
   function zoom(factor: number) {
-    setCamera((previous) => zoomCamera(previous, factor, plotCenter))
+    setCamera((previous) => zoomCamera(previous ?? fitted, factor, plotCenter))
   }
 
   function navigateWithKeyboard(event: KeyboardEvent<SVGSVGElement>) {
@@ -130,7 +145,10 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
     const offset = offsets[event.key]
     if (offset) {
       event.preventDefault()
-      setCamera((previous) => ({ ...previous, x: previous.x + offset.x, y: previous.y + offset.y }))
+      setCamera((previous) => {
+        const active = previous ?? fitted
+        return { ...active, x: active.x + offset.x, y: active.y + offset.y }
+      })
     }
   }
 
@@ -140,20 +158,24 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
         viewBox={`0 0 ${plotSize} ${plotSize}`} role="group" aria-label="Interactive book map. Use arrow keys to pan."
         tabIndex={0} onKeyDown={navigateWithKeyboard} onPointerDown={beginGesture}
         onPointerMove={moveGesture} onPointerUp={finishGesture} onPointerCancel={finishGesture}
-        onLostPointerCapture={finishGesture}
+        onLostPointerCapture={finishGesture} onPointerLeave={() => { wheelActive.current = false }}
       >
         <g className="reading-world" transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
           {constellation.rings.map((ring) => (
             <g key={ring.year} aria-hidden="true" className="reading-ring" data-hidden={ring.year < year}
-              style={{ transform: `${move(plotCenter)} scale(${ring.year < year ? 0 : 1})` }}>
-              <circle r={ring.radius} vectorEffect="non-scaling-stroke" />
-              <text y={-ring.radius} textAnchor="middle" dominantBaseline="middle">{ring.year}</text>
+              data-selected={ring.year === year}
+              style={{ transform: `${move(plotCenter)} scale(${ring.year < year ? 0 : 1})`, color: ring.color }}>
+              <circle className="reading-ring-band" r={(ring.innerRadius + ring.radius) / 2}
+                strokeWidth={ring.radius - ring.innerRadius} />
+              <circle className="reading-ring-boundary" r={ring.radius} vectorEffect="non-scaling-stroke" />
+              <rect className="reading-ring-badge" x={-26} y={-ring.radius - 10} width={52} height={20} rx={10} />
+              <text y={-ring.radius} textAnchor="middle" dominantBaseline="central">{ring.year}</text>
             </g>
           ))}
 
           {constellation.connections.map(({ id, from, to }) => {
-            const fromPoint = from.year < year ? plotCenter : positions[from.book.id] ?? from
-            const toPoint = to.year < year ? plotCenter : positions[to.book.id] ?? to
+            const fromPoint = from.year < year ? plotCenter : currentPosition(from)
+            const toPoint = to.year < year ? plotCenter : currentPosition(to)
             const dx = toPoint.x - fromPoint.x
             const dy = toPoint.y - fromPoint.y
 
@@ -176,10 +198,11 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
           {constellation.stars.map((star) => {
             const { book } = star
             const hidden = star.year < year
-            const position = hidden ? plotCenter : positions[book.id] ?? star
+            const position = hidden ? plotCenter : currentPosition(star)
 
             return (
               <g key={book.id} className="reading-star" role="button" data-book-id={book.id}
+                data-book-status={book.status}
                 data-hidden={hidden} aria-hidden={hidden} tabIndex={hidden ? -1 : 0}
                 data-dragging={book.id === dragging}
                 aria-label={`${book.title}, ${star.year}, ${book.status}`}
@@ -194,9 +217,9 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
                 }}
               >
                 <title>{book.title}</title>
-                <rect x="-16" y="-21" width="32" height="42" rx="3" vectorEffect="non-scaling-stroke" />
+                <rect x={-coverWidth / 2} y={-coverHeight / 2} width={coverWidth} height={coverHeight} rx="3" vectorEffect="non-scaling-stroke" />
                 {book.coverImage ? (
-                  <image href={book.coverImage} x="-15" y="-20" width="30" height="40" preserveAspectRatio="xMidYMid slice" />
+                  <image href={book.coverImage} x={1 - coverWidth / 2} y={1 - coverHeight / 2} width={coverWidth - 2} height={coverHeight - 2} preserveAspectRatio="xMidYMid slice" />
                 ) : (
                   <text textAnchor="middle" dominantBaseline="central">{coverLabel(book.title)}</text>
                 )}
@@ -207,9 +230,9 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
       </svg>
 
       <div className="reading-map-controls" aria-label="Map zoom controls" role="group">
-        <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)} disabled={camera.scale >= 4}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)} disabled={camera.scale <= 0.55}>−</button>
-        <button type="button" aria-label="Reset map view" title="Reset map view" onClick={() => setCamera(initialCamera)}>⟲</button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)} disabled={camera.scale >= maxZoom}>+</button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)} disabled={camera.scale <= minZoom}>−</button>
+        <button type="button" className="reading-fit" aria-label="Fit entire roadmap" onClick={() => setCamera(undefined)}>Fit all</button>
       </div>
     </div>
   )
