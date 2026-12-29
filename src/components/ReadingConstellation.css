@@ -9,11 +9,12 @@
 }
 
 .reading-years {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.65rem 0.25rem;
+  padding: 0.65rem 2.65rem 0.65rem 0.25rem;
   border-bottom: 1px solid #7ddbff24;
 }
 
@@ -69,14 +70,75 @@
   position: relative;
 }
 
-.reading-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem 1rem;
-  padding: 0 0.25rem 0.65rem;
+.reading-legend-menu {
+  position: absolute;
+  z-index: 3;
+  top: 0.65rem;
+  right: 0.25rem;
+}
+
+.reading-legend-menu summary {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1px solid #7ddbff44;
+  border-radius: 0.45rem;
+  background: #0b1423;
+  color: #bdd5ed;
+  cursor: pointer;
+  list-style: none;
+}
+
+.reading-legend-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.reading-legend-menu summary span {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 0.68rem ui-monospace, monospace;
+}
+
+.reading-legend-menu[open] summary,
+.reading-legend-menu summary:hover {
+  border-color: #7ddbff;
+  color: #e3f3ff;
+}
+
+.reading-legend-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 3rem);
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #7ddbff44;
+  border-radius: 0.55rem;
+  background: #101b2e;
   color: #d0def0;
+  box-shadow: 0 0.5rem 1rem #02071088;
   font-size: 0.75rem;
+}
+
+.reading-legend-menu:not([open]) .reading-legend-panel {
+  display: none;
+}
+
+.reading-legend {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.reading-legend-panel p {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #7ddbff24;
+  color: #b9cee3;
 }
 
 .reading-legend li > span {
@@ -119,11 +181,21 @@
 
 .reading-ring-band {
   opacity: 0.055;
+  transition: r 500ms ease, stroke-width 500ms ease, opacity 500ms ease;
+}
+
+.reading-ring[data-filled='true'] .reading-ring-band {
+  opacity: 0.16;
 }
 
 .reading-ring-boundary {
   opacity: 0.7;
   stroke-width: 1.2;
+  transition: rx 500ms ease, ry 500ms ease;
+}
+
+.reading-ring-label {
+  transition: transform 500ms ease;
 }
 
 .reading-ring[data-selected='true'] .reading-ring-boundary {
@@ -266,6 +338,7 @@
 
 .reading-map-controls button:focus-visible,
 .reading-year-chip:focus-visible,
+.reading-legend-menu summary:focus-visible,
 .reading-select:focus-visible {
   outline: 2px solid #7ddbff;
   outline-offset: 2px;
@@ -289,8 +362,22 @@
   }
 }
 
+@media (max-width: 30rem) {
+  .reading-years > span {
+    display: none;
+  }
+
+  .reading-year-chip {
+    gap: 0.3rem;
+    padding-inline: 0.38rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reading-ring,
+  .reading-ring-band,
+  .reading-ring-boundary,
+  .reading-ring-label,
   .reading-ray,
   .reading-star,
   .reading-star[data-hidden='true'] {

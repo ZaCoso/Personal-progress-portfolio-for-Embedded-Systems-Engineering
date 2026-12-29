@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { coverHeight, coverWidth, createReadingConstellation, fitBookInYear, plotCenter, plotSize, starColors } from '../data/readingConstellation'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type SetStateAction } from 'react'
+import { arrangeVisibleYears, coverHeight, coverWidth, createReadingConstellation, fitBookInYear, plotCenter, plotSize, starColors } from '../data/readingConstellation'
 
 type Point = { x: number; y: number }
 type Camera = Point & { zoom: number }
@@ -59,14 +59,25 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
   selectedBookId: number
   onSelectBook: (id: number) => void
 }) {
-  const outerRadius = constellation.rings.at(-1)?.radius ?? plotSize / 2
+  const layout = useMemo(() => arrangeVisibleYears(constellation, year), [constellation, year])
+  const compact = layout !== constellation
+  const fullRadius = constellation.rings.at(-1)?.radius ?? plotSize / 2
+  const outerRadius = layout.rings.at(-1)?.radius ?? fullRadius
+  const fitRadius = Math.max(outerRadius, fullRadius * 0.78)
   const [viewport, setViewport] = useState({ width: plotSize, height: plotSize })
-  const view = useMemo(() => mapView(viewport, outerRadius), [viewport, outerRadius])
-  const [camera, setCamera] = useState(fittedCamera)
+  const view = useMemo(() => mapView(viewport, fitRadius), [viewport, fitRadius])
+  const [cameras, setCameras] = useState<Record<number, Camera>>({})
+  const camera = cameras[year] ?? fittedCamera
+  const setCamera = useCallback((update: SetStateAction<Camera>) => {
+    setCameras((previous) => {
+      const active = previous[year] ?? fittedCamera
+      return { ...previous, [year]: typeof update === 'function' ? update(active) : update }
+    })
+  }, [year])
   const scale = camera.zoom * view.fitScale
   const focus = project(camera, view.stretch)
   const offset = { x: view.center.x - focus.x * scale, y: view.center.y - focus.y * scale }
-  const [positions, setPositions] = useState<Record<number, Point>>({})
+  const [positions, setPositions] = useState<Record<number, Record<number, Point>>>({})
   const [dragging, setDragging] = useState<number | 'map'>()
   const svg = useRef<SVGSVGElement>(null)
   const gesture = useRef<Gesture | null>(null)
@@ -100,10 +111,10 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
 
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [view])
+  }, [view, setCamera])
 
   function currentPosition(star: Star) {
-    const position = positions[star.book.id]
+    const position = positions[year]?.[star.book.id]
     return position ? fitBookInYear(position, star, star.band) : star
   }
 
@@ -146,7 +157,10 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
     } else {
       const point = { x: current.origin.x + mapX, y: current.origin.y + mapY }
       const position = fitBookInYear(point, current.star, current.star.band)
-      setPositions((previous) => ({ ...previous, [current.star.book.id]: position }))
+      setPositions((previous) => ({
+        ...previous,
+        [year]: { ...previous[year], [current.star.book.id]: position },
+      }))
     }
   }
 
@@ -196,19 +210,21 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
         onLostPointerCapture={finishGesture}
       >
         <g className="reading-world" transform={`translate(${offset.x} ${offset.y}) scale(${scale})`}>
-          {constellation.rings.map((ring) => (
+          {layout.rings.map((ring) => (
             <g key={ring.year} aria-hidden="true" className="reading-ring" data-hidden={ring.year < year}
-              data-selected={ring.year === year}
+              data-selected={ring.year === year} data-filled={compact && ring.year === year}
               style={{ transform: `${move(plotCenter)} scale(${ring.year < year ? 0 : 1})`, color: ring.color }}>
               <circle className="reading-ring-band" r={(ring.innerRadius + ring.radius) / 2}
                 strokeWidth={ring.radius - ring.innerRadius} transform={`scale(${view.stretch} 1)`} />
               <ellipse className="reading-ring-boundary" rx={ring.radius * view.stretch} ry={ring.radius} vectorEffect="non-scaling-stroke" />
-              <rect className="reading-ring-badge" x={-26} y={-ring.radius - 10} width={52} height={20} rx={10} />
-              <text y={-ring.radius} textAnchor="middle" dominantBaseline="central">{ring.year}</text>
+              <g className="reading-ring-label" style={{ transform: `translateY(${-ring.radius}px)` }}>
+                <rect className="reading-ring-badge" x={-26} y={-10} width={52} height={20} rx={10} />
+                <text textAnchor="middle" dominantBaseline="central">{ring.year}</text>
+              </g>
             </g>
           ))}
 
-          {constellation.connections.map(({ id, from, to }) => {
+          {layout.connections.map(({ id, from, to }) => {
             const fromPoint = project(from.year < year ? plotCenter : currentPosition(from), view.stretch)
             const toPoint = project(to.year < year ? plotCenter : currentPosition(to), view.stretch)
             const dx = toPoint.x - fromPoint.x
@@ -224,13 +240,15 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
             )
           })}
 
-          <g aria-hidden="true" className="reading-core" transform={`translate(${plotCenter.x} ${plotCenter.y})`}>
-            <circle r="30" vectorEffect="non-scaling-stroke" />
-            <text y="-2" textAnchor="middle">{year}</text>
-            <text y="11" textAnchor="middle" className="reading-core-caption">onward</text>
-          </g>
+          {!compact && (
+            <g aria-hidden="true" className="reading-core" transform={`translate(${plotCenter.x} ${plotCenter.y})`}>
+              <circle r="30" vectorEffect="non-scaling-stroke" />
+              <text y="-2" textAnchor="middle">{year}</text>
+              <text y="11" textAnchor="middle" className="reading-core-caption">onward</text>
+            </g>
+          )}
 
-          {constellation.stars.map((star) => {
+          {layout.stars.map((star) => {
             const { book } = star
             const hidden = star.year < year
             const position = project(hidden ? plotCenter : currentPosition(star), view.stretch)

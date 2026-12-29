@@ -50,7 +50,7 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
           Reading Roadmap
         </h2>
         <p className="mt-1 text-sm leading-6 text-slate-400">
-          Scroll over the map to zoom. Drag the background to pan, or move a cover within its year.
+          Scroll over the map to zoom. Drag the background to pan, or drag a book to move it.
         </p>
       </div>
 
@@ -66,24 +66,28 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
                 {ring.year}
               </button>
             ))}
+            <details className="reading-legend-menu">
+              <summary aria-label="Map legend" title="Map legend"><span aria-hidden="true">i</span></summary>
+              <div className="reading-legend-panel">
+                <ul aria-label="Book status legend" className="reading-legend">
+                  {Object.entries(starColors).map(([status, color]) => (
+                    <li key={status} className="flex items-center gap-2">
+                      <span aria-hidden="true" data-book-status={status} style={{ color }} />
+                      {status}
+                    </li>
+                  ))}
+                </ul>
+                {visibleRings.some((ring) => ring.separated) && (
+                  <p>Mixed years · Chinese left, engineering right</p>
+                )}
+              </div>
+            </details>
           </div>
 
           <div className="reading-map-figure">
             <ConstellationMap constellation={constellation} year={year}
               selectedBookId={selectedBook.id} onSelectBook={setSelectedBookId} />
-
-            <ul aria-label="Book status legend" className="reading-legend">
-              {Object.entries(starColors).map(([status, color]) => (
-                <li key={status} className="flex items-center gap-2">
-                  <span aria-hidden="true" data-book-status={status} style={{ color }} />
-                  {status}
-                </li>
-              ))}
-            </ul>
           </div>
-          {visibleRings.some((ring) => ring.separated) && (
-            <p className="mb-3 text-center text-xs text-slate-400">Mixed years · Chinese left, engineering right</p>
-          )}
         </div>
 
         <div className="min-w-0 border-t border-sky-300/15 p-5 sm:p-6 xl:border-t-0 xl:border-l">
