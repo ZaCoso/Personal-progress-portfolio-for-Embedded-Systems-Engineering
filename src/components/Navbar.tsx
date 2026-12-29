@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 const navLinks = [
   { label: 'Overview', href: '#overview' },
+  { label: 'Constellation', href: '#constellation' },
   { label: 'Dashboard', href: '#progress' },
   { label: 'Projects', href: '#projects' },
 ]

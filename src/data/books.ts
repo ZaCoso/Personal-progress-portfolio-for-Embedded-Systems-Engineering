@@ -13,6 +13,17 @@ import hsk6ShangStudentBookCover from '../assets/Covers/Chinese/6shangsb.jpeg'
 import hsk6ShangWorkbookCover from '../assets/Covers/Chinese/6shangwb.jpg'
 import hsk6XiaStudentBookCover from '../assets/Covers/Chinese/6xiasb.jpg'
 import hsk6XiaWorkbookCover from '../assets/Covers/Chinese/6xiawb.jpg'
+import computerOrganizationCover from '../assets/Covers/electronics/Computer Organization and Design.jpg'
+import electricMachineryCover from '../assets/Covers/electronics/Electric Machinery Fundamentals.jpg'
+import engineeringCircuitAnalysisCover from '../assets/Covers/electronics/Engineering Circuit Analysis.jpg'
+import fundamentalsPowerElectronicsCover from '../assets/Covers/electronics/Fundamentals of Power Electronics.jpg'
+import measurementSystemsCover from '../assets/Covers/electronics/Measurement Systems Application and Design.jpg'
+import microelectronicCircuitsCover from '../assets/Covers/electronics/Microelectronic Circuits.jpg'
+import modernControlEngineeringCover from '../assets/Covers/electronics/Modern Control Engineering.jpg'
+import nonlinearSystemsCover from '../assets/Covers/electronics/Nonlinear Systems.jpg'
+import optimalStateEstimationCover from '../assets/Covers/electronics/Optimal State Estimation.jpg'
+import powerElectronicsHartCover from '../assets/Covers/electronics/Power Electronics hart.jpg'
+import signalsAndSystemsCover from '../assets/Covers/electronics/Signals and Systems.jpg'
 import agiuCover from '../assets/Covers/English/AGIU.jpg'
 import cmapCover from '../assets/Covers/English/CMAP.jpg'
 import cmc1Cover from '../assets/Covers/English/CMC1.jpg'
@@ -50,6 +61,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Electronics',
+    coverImage: engineeringCircuitAnalysisCover,
   },
   {
     id: 2,
@@ -71,6 +83,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Signals and Systems',
+    coverImage: signalsAndSystemsCover,
   },
   {
     id: 3,
@@ -93,6 +106,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Microelectronics',
+    coverImage: microelectronicCircuitsCover,
   },
   {
     id: 4,
@@ -113,6 +127,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Embedded Systems',
+    coverImage: computerOrganizationCover,
   },
   {
     id: 5,
@@ -134,6 +149,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Control Systems',
+    coverImage: modernControlEngineeringCover,
   },
   {
     id: 6,
@@ -153,6 +169,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Power Electronics',
+    coverImage: powerElectronicsHartCover,
   },
   {
     id: 7,
@@ -173,6 +190,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Power Electronics',
+    coverImage: fundamentalsPowerElectronicsCover,
   },
   {
     id: 8,
@@ -192,6 +210,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Electric Machines',
+    coverImage: electricMachineryCover,
   },
   {
     id: 9,
@@ -211,6 +230,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Advanced Control',
+    coverImage: nonlinearSystemsCover,
   },
   {
     id: 10,
@@ -230,6 +250,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Estimation Theory',
+    coverImage: optimalStateEstimationCover,
   },
   {
     id: 11,
@@ -249,6 +270,7 @@ export const books: Book[] = [
     progress: 0,
     startDate: '2026',
     category: 'Measurement Systems',
+    coverImage: measurementSystemsCover,
   },
   {
     id: 12,
