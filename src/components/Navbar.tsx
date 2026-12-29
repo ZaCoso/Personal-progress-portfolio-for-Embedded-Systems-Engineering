@@ -3,7 +3,6 @@ import { useState } from 'react'
 const navLinks = [
   { label: 'Overview', href: '#overview' },
   { label: 'Roadmap', href: '#reading-roadmap' },
-  { label: 'Dashboard', href: '#progress' },
   { label: 'Projects', href: '#projects' },
 ]
 

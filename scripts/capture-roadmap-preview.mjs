@@ -25,11 +25,14 @@ async function roadmapBounds() {
   }))
 
   const rect = section.getBoundingClientRect()
+  const x = Math.floor(rect.left + window.scrollX)
+  const y = Math.floor(rect.top + window.scrollY)
+
   return {
-    x: Math.floor(rect.left + window.scrollX),
-    y: Math.floor(rect.top + window.scrollY),
-    width: Math.ceil(rect.width),
-    height: Math.ceil(rect.height),
+    x,
+    y,
+    width: Math.ceil(rect.right + window.scrollX) - x,
+    height: Math.ceil(rect.bottom + window.scrollY) - y,
     scale: 1,
   }
 }
@@ -91,7 +94,7 @@ try {
     })
   }
 
-  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 960, deviceScaleFactor: 1.5, mobile: false })
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1.5, mobile: false })
   const navigation = await command('Page.navigate', { url: `http://127.0.0.1:${sitePort}/` })
   if (navigation.errorText) throw new Error(navigation.errorText)
 

@@ -51,8 +51,7 @@
 }
 
 .reading-map-figure {
-  width: min(100%, clamp(18rem, calc(100svh - 16rem), 40rem));
-  margin: 0 auto;
+  width: 100%;
 }
 
 .reading-map-figure[data-preview] {
@@ -94,7 +93,7 @@
 .reading-plot {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  height: clamp(19rem, calc(100svh - 15.5rem), 42rem);
   overflow: hidden;
   outline: none;
   cursor: grab;
@@ -281,6 +280,13 @@
   border: 1px solid #7ddbff44;
   background: #101a2b;
   color: #d5ebfd;
+}
+
+@media (max-width: 40rem) {
+  .reading-plot {
+    height: auto;
+    aspect-ratio: 1.05;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

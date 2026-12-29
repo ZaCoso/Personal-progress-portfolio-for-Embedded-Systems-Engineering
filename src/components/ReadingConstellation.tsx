@@ -43,18 +43,18 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
   })
 
   return (
-    <section id="reading-roadmap" aria-labelledby="reading-roadmap-title" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-4 pb-6 sm:px-6 lg:px-8">
+    <section id="reading-roadmap" aria-labelledby="reading-roadmap-title" className="mx-auto max-w-[96rem] scroll-mt-20 px-4 pt-4 pb-6 sm:px-6 lg:px-8">
       <span id="constellation" aria-hidden="true" className="block scroll-mt-32" />
       <div className="mb-4">
         <h2 id="reading-roadmap-title" className="text-3xl font-semibold text-white sm:text-4xl">
           Reading Roadmap
         </h2>
         <p className="mt-1 text-sm leading-6 text-slate-400">
-          Drag the background to pan, click the map to enable wheel zoom, and drag covers within their year.
+          Scroll over the map to zoom. Drag the background to pan, or move a cover within its year.
         </p>
       </div>
 
-      <div className="grid overflow-hidden rounded-xl border border-sky-300/15 bg-[#080d17] lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+      <div className="grid overflow-hidden rounded-xl border border-sky-300/15 bg-[#080d17] xl:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
         <div className="reading-sky min-w-0 px-2 sm:px-4">
           <div className="reading-years" role="group" aria-label="Show books from year">
             <span>Show from</span>
@@ -86,7 +86,7 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
           )}
         </div>
 
-        <div className="min-w-0 border-t border-sky-300/15 p-5 sm:p-7 lg:border-t-0 lg:border-l">
+        <div className="min-w-0 border-t border-sky-300/15 p-5 sm:p-6 xl:border-t-0 xl:border-l">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <label htmlFor="constellation-book" className="text-sm font-semibold text-white">Books</label>
             <p aria-live="polite" className="text-xs text-slate-400">{visibleStars.length} visible</p>

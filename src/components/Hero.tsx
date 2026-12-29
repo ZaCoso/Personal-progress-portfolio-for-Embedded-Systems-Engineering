@@ -39,10 +39,10 @@ export function Hero() {
         </p>
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
           <a
-            href="#progress"
+            href="#reading-roadmap"
             className="inline-flex w-fit items-center justify-center rounded-md bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:-translate-y-0.5 hover:bg-sky-300"
           >
-            Dashboard
+            Reading Roadmap
           </a>
           <a
             href="#projects"
