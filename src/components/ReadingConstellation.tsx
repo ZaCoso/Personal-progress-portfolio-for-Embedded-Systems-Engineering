@@ -43,11 +43,12 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
   })
 
   return (
-    <section id="constellation" aria-labelledby="constellation-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-6 sm:px-6 lg:px-8">
+    <section id="reading-roadmap" aria-labelledby="reading-roadmap-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-6 sm:px-6 lg:px-8">
+      <span id="constellation" aria-hidden="true" className="block scroll-mt-32" />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h2 id="constellation-title" className="text-3xl font-semibold text-white sm:text-4xl">
-            Reading Constellation
+          <h2 id="reading-roadmap-title" className="text-3xl font-semibold text-white sm:text-4xl">
+            Reading Roadmap
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
             Drag the background to pan, use the wheel or buttons to zoom, and drag covers to rearrange the map.

@@ -19,6 +19,7 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
+  outline: none;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -149,10 +150,14 @@
   opacity: 0.4;
 }
 
-.reading-map-controls button:focus-visible,
-.reading-plot:focus-visible {
+.reading-map-controls button:focus-visible {
   outline: 2px solid #7ddbff;
   outline-offset: 2px;
+}
+
+.reading-plot:focus-visible + .reading-map-controls {
+  border-radius: 0.4rem;
+  box-shadow: 0 0 0 2px #7ddbff;
 }
 
 .reading-select,

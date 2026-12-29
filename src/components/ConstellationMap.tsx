@@ -68,6 +68,7 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
     const element = svg.current
     if (!element || event.button !== 0 || !event.isPrimary || gesture.current) return
 
+    event.preventDefault()
     event.stopPropagation()
     const start = viewportPoint(element, event.clientX, event.clientY)
     const common = { pointerId: event.pointerId, start, moved: false }

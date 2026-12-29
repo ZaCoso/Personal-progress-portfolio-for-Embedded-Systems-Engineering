@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "update:readme": "node scripts/update-readme-roadmap.mjs",
+    "capture:roadmap": "node scripts/capture-roadmap-preview.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,4 +1,8 @@
 import type { Book } from '../types'
+import hsk1StudentBookCover from '../assets/Covers/Chinese/1SB.jpg'
+import hsk1WorkbookCover from '../assets/Covers/Chinese/1wb.jpg'
+import hsk2StudentBookCover from '../assets/Covers/Chinese/2sb.jpg'
+import hsk2WorkbookCover from '../assets/Covers/Chinese/2wb.jpg'
 import hsk3StudentBookCover from '../assets/Covers/Chinese/3sb.jpg'
 import hsk3WorkbookCover from '../assets/Covers/Chinese/3wb.jpg'
 import hsk4ShangStudentBookCover from '../assets/Covers/Chinese/4shangsb.jpg'
@@ -769,6 +773,7 @@ const catalog: Book[] = [
     progress: 100,
     startDate: '2024',
     category: 'Chinese',
+    coverImage: hsk1StudentBookCover,
   },
   {
     id: 40,
@@ -779,6 +784,7 @@ const catalog: Book[] = [
     progress: 100,
     startDate: '2024',
     category: 'Chinese',
+    coverImage: hsk1WorkbookCover,
   },
   {
     id: 41,
@@ -789,6 +795,7 @@ const catalog: Book[] = [
     progress: 100,
     startDate: '2024',
     category: 'Chinese',
+    coverImage: hsk2StudentBookCover,
   },
   {
     id: 42,
@@ -799,6 +806,7 @@ const catalog: Book[] = [
     progress: 100,
     startDate: '2024',
     category: 'Chinese',
+    coverImage: hsk2WorkbookCover,
   },
   {
     id: 43,
@@ -904,6 +912,28 @@ const catalog: Book[] = [
     startDate: '2027',
     rollover: true,
     category: 'Electronics',
+  },
+  {
+    id: 53,
+    title: 'A Tour of C++',
+    author: 'Bjarne Stroustrup',
+    fields: ['Modern C++', 'Resource management', 'Templates'],
+    status: 'Not Started',
+    progress: 0,
+    startDate: '2027',
+    rollover: true,
+    category: 'Programming',
+  },
+  {
+    id: 54,
+    title: 'Digital Design and Computer Architecture: RISC-V Edition',
+    author: 'Sarah L. Harris and David Money Harris',
+    fields: ['Digital logic', 'Hardware description languages', 'RISC-V architecture'],
+    status: 'Not Started',
+    progress: 0,
+    startDate: '2027',
+    rollover: true,
+    category: 'Embedded Systems',
   },
 ]
 
