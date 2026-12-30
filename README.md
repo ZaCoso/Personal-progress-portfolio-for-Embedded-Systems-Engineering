@@ -4,7 +4,7 @@ I use this portfolio to track what I study and build as I work toward embedded s
 
 ## Reading Roadmap
 
-[![Preview of my reading roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/roadmap-preview.png?view=status)](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap)
+[![Preview of my reading roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/roadmap-preview.png?view=onward)](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap)
 
 [Open the interactive roadmap](https://zacoso.github.io/Personal-progress-portfolio-for-Embedded-Systems-Engineering/#reading-roadmap) to pan, zoom, and move book covers.
 

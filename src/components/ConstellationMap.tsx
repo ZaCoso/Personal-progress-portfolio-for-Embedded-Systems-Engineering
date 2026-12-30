@@ -63,6 +63,7 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
 }) {
   const layout = useMemo(() => arrangeVisibleYears(constellation, year), [constellation, year])
   const compact = layout !== constellation
+  const activeYearColor = layout.rings.find((ring) => ring.year === year)?.color
   const fullRadius = constellation.rings.at(-1)?.radius ?? plotSize / 2
   const outerRadius = layout.rings.at(-1)?.radius ?? fullRadius
   const fitRadius = Math.max(outerRadius, fullRadius * 0.78)
@@ -246,12 +247,11 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
             )
           })}
 
-          {!compact && (
-            <g aria-hidden="true" className="reading-core" transform={`translate(${plotCenter.x} ${plotCenter.y})`}>
-              <text y="-2" textAnchor="middle">{year}</text>
-              <text y="11" textAnchor="middle" className="reading-core-caption">onward</text>
-            </g>
-          )}
+          <g aria-hidden="true" className="reading-core" style={{ color: activeYearColor }} transform={`translate(${plotCenter.x} ${plotCenter.y})`}>
+            <circle r="30" fill="none" stroke="currentColor" strokeOpacity={0.8} vectorEffect="non-scaling-stroke" />
+            <text y="-2" textAnchor="middle">{year}</text>
+            <text y="11" textAnchor="middle" className="reading-core-caption">onward</text>
+          </g>
 
           {layout.stars.map((star) => {
             const { book } = star
