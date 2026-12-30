@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type SetStateAction } from 'react'
 import { arrangeVisibleYears, coverHeight, coverWidth, createReadingConstellation, fitBookInYear, plotCenter, plotSize, starColors } from '../data/readingConstellation'
 
+import { BookStatusMark } from './BookStatusMark'
+
 type Point = { x: number; y: number }
 type Camera = Point & { zoom: number }
 type Viewport = { width: number; height: number }
@@ -210,19 +212,23 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
         onLostPointerCapture={finishGesture}
       >
         <g className="reading-world" transform={`translate(${offset.x} ${offset.y}) scale(${scale})`}>
-          {layout.rings.map((ring) => (
-            <g key={ring.year} aria-hidden="true" className="reading-ring" data-hidden={ring.year < year}
-              data-selected={ring.year === year} data-filled={compact && ring.year === year}
-              style={{ transform: `${move(plotCenter)} scale(${ring.year < year ? 0 : 1})`, color: ring.color }}>
-              <circle className="reading-ring-band" r={(ring.innerRadius + ring.radius) / 2}
-                strokeWidth={ring.radius - ring.innerRadius} transform={`scale(${view.stretch} 1)`} />
-              <ellipse className="reading-ring-boundary" rx={ring.radius * view.stretch} ry={ring.radius} vectorEffect="non-scaling-stroke" />
-              <g className="reading-ring-label" style={{ transform: `translateY(${-ring.radius}px)` }}>
-                <rect className="reading-ring-badge" x={-26} y={-10} width={52} height={20} rx={10} />
-                <text textAnchor="middle" dominantBaseline="central">{ring.year}</text>
+          {layout.rings.map((ring) => {
+            const fillStart = ring.year === year ? 0 : ring.innerRadius
+
+            return (
+              <g key={ring.year} aria-hidden="true" className="reading-ring" data-hidden={ring.year < year}
+                data-selected={ring.year === year} data-filled={compact && ring.year === year}
+                style={{ transform: `${move(plotCenter)} scale(${ring.year < year ? 0 : 1})`, color: ring.color }}>
+                <circle className="reading-ring-band" r={(fillStart + ring.radius) / 2}
+                  strokeWidth={ring.radius - fillStart} transform={`scale(${view.stretch} 1)`} />
+                <ellipse className="reading-ring-boundary" rx={ring.radius * view.stretch} ry={ring.radius} vectorEffect="non-scaling-stroke" />
+                <g className="reading-ring-label" style={{ transform: `translateY(${-ring.radius}px)` }}>
+                  <rect className="reading-ring-badge" x={-26} y={-10} width={52} height={20} rx={10} />
+                  <text textAnchor="middle" dominantBaseline="central">{ring.year}</text>
+                </g>
               </g>
-            </g>
-          ))}
+            )
+          })}
 
           {layout.connections.map(({ id, from, to }) => {
             const fromPoint = project(from.year < year ? plotCenter : currentPosition(from), view.stretch)
@@ -242,7 +248,6 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
 
           {!compact && (
             <g aria-hidden="true" className="reading-core" transform={`translate(${plotCenter.x} ${plotCenter.y})`}>
-              <circle r="30" vectorEffect="non-scaling-stroke" />
               <text y="-2" textAnchor="middle">{year}</text>
               <text y="11" textAnchor="middle" className="reading-core-caption">onward</text>
             </g>
@@ -276,6 +281,7 @@ export function ConstellationMap({ constellation, year, selectedBookId, onSelect
                 ) : (
                   <text textAnchor="middle" dominantBaseline="central">{coverLabel(book.title)}</text>
                 )}
+                <BookStatusMark status={book.status} x={coverWidth / 2 - 13} y={1 - coverHeight / 2} />
               </g>
             )
           })}

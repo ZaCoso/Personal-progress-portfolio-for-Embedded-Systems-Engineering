@@ -881,17 +881,6 @@ const catalog: Book[] = [
     category: 'Embedded Systems',
   },
   {
-    id: 49,
-    title: 'Mastering the FreeRTOS Real Time Kernel: A Hands-On Tutorial Guide',
-    author: 'Richard Barry',
-    fields: ['RTOS scheduling', 'Tasks and queues', 'Synchronization'],
-    status: 'Not Started',
-    progress: 0,
-    startDate: '2027',
-    rollover: true,
-    category: 'Embedded Systems',
-  },
-  {
     id: 50,
     title: 'Test-Driven Development for Embedded C',
     author: 'James W. Grenning',

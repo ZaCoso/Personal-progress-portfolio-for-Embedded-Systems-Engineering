@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Book } from '../types'
+import type { Book, Status } from '../types'
 import { createReadingConstellation, starColors } from '../data/readingConstellation'
 import roadmapLinks from '../data/roadmap-links.csv?raw'
+import { BookStatusMark } from './BookStatusMark'
 import { ProgressBar } from './ProgressBar'
 import { ConstellationMap } from './ConstellationMap'
 import './ReadingConstellation.css'
+
+const legendStatuses = Object.keys(starColors) as Status[]
 
 export function ReadingConstellation({ books }: { books: Book[] }) {
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear())
@@ -70,9 +73,9 @@ export function ReadingConstellation({ books }: { books: Book[] }) {
               <summary aria-label="Map legend" title="Map legend"><span aria-hidden="true">i</span></summary>
               <div className="reading-legend-panel">
                 <ul aria-label="Book status legend" className="reading-legend">
-                  {Object.entries(starColors).map(([status, color]) => (
+                  {legendStatuses.map((status) => (
                     <li key={status} className="flex items-center gap-2">
-                      <span aria-hidden="true" data-book-status={status} style={{ color }} />
+                      <BookStatusMark status={status} />
                       {status}
                     </li>
                   ))}

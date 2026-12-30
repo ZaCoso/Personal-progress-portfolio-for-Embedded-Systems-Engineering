@@ -24,6 +24,7 @@ async function roadmapBounds() {
     return image.decode()
   }))
 
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   const rect = section.getBoundingClientRect()
   const x = Math.floor(rect.left + window.scrollX)
   const y = Math.floor(rect.top + window.scrollY)
@@ -95,6 +96,9 @@ try {
   }
 
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1.5, mobile: false })
+  await command('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  })
   const navigation = await command('Page.navigate', { url: `http://127.0.0.1:${sitePort}/` })
   if (navigation.errorText) throw new Error(navigation.errorText)
 
